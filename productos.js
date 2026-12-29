@@ -7,7 +7,7 @@ window.TIENDA = {
   whatsapp: "573164634353",
   pagos: ["Nequi"],
   // Datos legales del vendedor. Lo que esté vacío no se muestra en legal.html
-  legal: { nombre: "", nit: "", direccion: "", correo: "" },
+  legal: { nombre: "Miguel Ángel Melguizo Quintero", nit: "", direccion: "", correo: "miguelangel310324@gmail.com" },
   // Pon aquí el monto si decides regalar el envío (ej: 200000). En 0 no se muestra la barra.
   envioGratisDesde: 0,
   // Marcas que se consiguen por encargo: la página lo avisa en cada producto
