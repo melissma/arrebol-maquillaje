@@ -12,6 +12,8 @@
 <meta property="og:description" content="Bases, rubores, pestañinas y labiales a buen precio. Tienda de Medellín: arma tu bolsa y pide por WhatsApp.">
 <meta property="og:image" content="https://arrebol-maquillaje.netlify.app/img/portada.jpg">
 <meta name="description" content="Bases, rubores, pestañinas y labiales a buen precio. Tienda de Medellín: arma tu bolsa y pide por WhatsApp.">
+<script>/* Catálogo del día: se pide aparte para poder agregar productos sin volver a publicar la página */
+window.CARGA=(async()=>{const c=new AbortController,t=setTimeout(()=>c.abort(),3000);try{const r=await fetch('https://raw.githubusercontent.com/melissma/bbmm/taller/catalogo.json',{signal:c.signal});return r.ok?await r.json():null}catch{return null}finally{clearTimeout(t)}})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 :root{--rosa:#F8D5D3;--rosa2:#FCECEA;--vino:#4A0E22;--vino2:#7A4452;--rojo:#C9102B;--lila:#D3C8F5;--blanco:#fff;--linea:#EBC5C5;--t:"Yeseva One",Georgia,serif;--c:"Hanken Grotesk",system-ui,sans-serif}
@@ -256,7 +258,10 @@ dialog{border:0;padding:0;color:var(--vino);background:#fff;max-width:none;max-h
 <div id="aviso" role="status" popover="manual"></div>
 
 <script src="productos.js"></script>
-<script>
+<script type="module">
+/* Si el catálogo del día no llega o viene incompleto, queda el de productos.js */
+const cat=await window.CARGA,sano=cat?.productos?.length>40&&cat.productos.every(p=>p.id&&p.b&&p.n&&p.c&&p.f&&Number.isInteger(p.p));
+if(sano){window.PRODUCTOS=cat.productos.filter(p=>!p.off);window.LOOKS=(cat.looks||[]).filter(l=>l.i.every(i=>window.PRODUCTOS.some(p=>p.id===i&&!p.ag)))}
 {
 const T=window.TIENDA,P=[...window.PRODUCTOS].sort((a,b)=>(a.ag||0)-(b.ag||0)),L=window.LOOKS,$=i=>document.getElementById(i),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -270,7 +275,8 @@ let bolsa=[],fav=[],F={c:'',b:'',fam:'',p:'',o:'',q:'',fav:false},em=T.marcasPor
 const imp=p=>T.importadas.includes(p.b);
 const costo=p=>p.ag?'Agotado':precio(p.p);
 const precio=n=>n?pesos(n):'Por cotizar';
-const img=(p,i=0,a='',l='')=>p.f.length?`<img ${l?'loading="lazy" ':''}src="img/${p.f[i]??p.f[0]}.jpg" alt="${a}">`:p.z?`<span class="num" style="background:${p.k}${p.w?';color:#fff':''}">${p.z}<small>sorpresas</small></span>`:`<span class="trz"><img src="img/trazo-${p.s}.webp" alt=""><b>${esc(p.n.split(",")[0])}</b></span>`;
+const fot=f=>f.startsWith('n-')?`https://raw.githubusercontent.com/melissma/bbmm/taller/img/${f}.jpg`:`img/${f}.jpg`;
+const img=(p,i=0,a='',l='')=>p.f.length?`<img ${l?'loading="lazy" ':''}src="${fot(p.f[i]??p.f[0])}" alt="${a}">`:p.z?`<span class="num" style="background:${p.k}${p.w?';color:#fff':''}">${p.z}<small>sorpresas</small></span>`:`<span class="trz"><img src="img/trazo-${p.s}.webp" alt=""><b>${esc(p.n.split(",")[0])}</b></span>`;
 const mues=c=>c?`<i class="mu" style="background:${c}"></i>`:'';
 const card=p=>`<article class="card${p.ag?' ago':''}"><button class="im" data-ver="${p.id}" aria-label="Ver ${esc(p.b)} ${esc(p.n)}">${img(p,foto(p),"",1)}${p.ag?'<small class="il no">Agotado</small>':p.il?'<small class="il">Foto ilustrativa</small>':""}</button><button class="cor" data-fav="${p.id}" aria-pressed="${fav.includes(p.id)}" aria-label="Guardar ${esc(p.n)} en favoritos"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20.500C5 15.500 3 12 3 8.700A4.700 4.700 0 0 1 12 6.700 4.700 4.700 0 0 1 21 8.700c0 3.300-2 6.800-9 11.800Z"/></svg></button><span class="ma">${esc(p.b)}</span><h3>${esc(p.n)}</h3><div class="pts">${p.t.length>1?p.t.map(t=>t[1]?`<i style="background:${t[1]}"></i>`:'').join(''):esc(p.t[0][1]?p.t[0][0]:p.x)}</div><div class="pie"><span class="pr">${costo(p)}</span><button class="ag" ${p.ag||p.t.length>1?`data-ver="${p.id}"`:`data-add="${p.id}"`}>${p.ag?'Ver parecidos':p.t.length>1?'Elegir tono':'Agregar'}</button></div></article>`;
 const foto=p=>{const t=F.fam&&p.t.find(t=>t[2]===F.fam);return t?.[3]??0};
