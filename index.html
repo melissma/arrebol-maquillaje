@@ -253,7 +253,7 @@ dialog{border:0;padding:0;color:var(--vino);background:#fff;max-width:none;max-h
   <div class="dos"><label class="cam">Ciudad o municipio<input id="ciudad" autocomplete="address-level2"><em hidden>Falta la ciudad</em></label><label class="cam">Barrio<input id="barrio" autocomplete="address-level3"><em hidden>Falta el barrio</em></label></div>
   <label class="cam">Dirección<input id="direccion" autocomplete="street-address" placeholder="Calle 10 # 43-20"><em hidden>Falta la dirección</em></label>
   <label class="cam">Casa, torre, apartamento o punto de referencia<input id="detalle" autocomplete="address-line2" placeholder="Torre 2, apto 504, portería azul"></label>
-  <label class="cam">Medio de pago<select id="pago"></select></label>
+  <p style="font-size:15px;color:var(--vino2)">Pagas por Nequi cuando te confirmemos existencias y envío.</p><select id="pago" hidden aria-hidden="true"></select>
   <label class="cam">Nota (opcional)<textarea id="nota" rows="2" placeholder="Es para regalo, llamar antes, solo en la tarde…"></textarea></label>
   <label class="ace"><input type="checkbox" id="acepto"><span>Acepto los <a href="legal.html#terminos" target="_blank">términos</a> y autorizo el <a href="legal.html#datos" target="_blank">uso de mis datos</a> para gestionar este pedido.</span></label><p class="nt" id="efal" role="alert" hidden></p><em id="eace" style="color:var(--rojo);font-style:normal;font-size:15px" hidden>Marca la casilla para enviar tu pedido</em>
   <a class="btn" id="enviar" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l1.300-4A8 8 0 1 1 8.300 19L4 20Z"/></svg>Enviar pedido por WhatsApp</a>
@@ -331,11 +331,12 @@ function pquiz(){const n=qz.length,x=$('quiz');if(n<3)x.innerHTML=`<div class="p
   else{const s=resultado();x.innerHTML=`<h2>Este es tu trío</h2><div class="minis gr">${s.map(mini).join('')}</div><div class="op" style="align-items:center"><button class="btn" data-trio="${s.map(p=>p.id).join()}">Llevar los ${s.length===3?'tres':s.length} por ${pesos(s.reduce((a,p)=>a+p.p,0))}</button><button class="lk" data-qz="-2">Empezar de nuevo</button></div>`}}
 
 function mensaje(){if(!ref){const d=new Date();ref='AR-'+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.floor(1000+Math.random()*9000)}
-  const v=k=>$(k).value.trim();
-  const lin=(b,i)=>{const p=b.id&&de(b.id);if(!p)return `${i+1}. ENCARGO: ${b.marca}, ${b.prod}\n   Cantidad: ${b.n} (por cotizar)`;
-    return [`${i+1}. *${p.b}, ${p.n}*`,p.r&&`   Ref: ${p.r}`,`   Presentación: ${p.x}`,elige(p)&&`   ${opc(p)}: ${b.tono||'por elegir'}`,!elige(p)&&!['Único'].includes(b.tono)&&!p.z&&`   Tono: ${b.tono}`,elige(p)&&(b.alt?`   Si no hay: ${b.alt}`:'   Si no hay: avísenme antes de cambiarlo'),`   Cantidad: ${b.n}`,`   Valor: ${p.p?`${b.n} x ${pesos(p.p)} = ${pesos(p.p*b.n)}`:'por cotizar'}`].filter(Boolean).join('\n')};
-  const dir=`${v('direccion')}, ${v('barrio')}, ${v('ciudad')}`;
-  return [`Hola ${T.nombre}, quiero hacer este pedido`,`*Pedido ${ref}*`,'','*PRODUCTOS*',bolsa.map(lin).join('\n\n'),'',`*Total sin envío: ${pesos(total())}*`,`Pago: ${v('pago')}`,'','*DATOS DE ENTREGA*',`Recibe: ${v('nombre')}`,`Celular: ${tel()||v('telefono')}`,`Ciudad: ${v('ciudad')}`,`Barrio: ${v('barrio')}`,`Dirección: ${v('direccion')}`,v('detalle')&&`Detalle: ${v('detalle')}`,v('nota')&&`Nota: ${v('nota')}`,v('direccion')&&`Mapa: https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dir)}`,'','Acepto los términos y el uso de mis datos para este pedido.'].filter(x=>x!==false&&x!==undefined&&(x!==''||1)).filter(x=>typeof x==='string').join('\n').replace(/\n{3,}/g,'\n\n')}
+  const v=k=>$(k).value.replace(/\s+/g,' ').trim();
+  const lin=(b,i)=>{const p=b.id&&de(b.id);if(!p)return `${i+1}. *${b.marca}, ${b.prod}* (por encargo)\n   Cantidad: ${b.n}`;
+    const to=b.tono?b.tono.replace('Ayúdame a elegir','por definir'):'por elegir';
+    return [`${i+1}. *${p.b}, ${p.n}*${/\d/.test(p.x)?', '+p.x:''}`,p.r&&`   Ref: ${p.r}`,elige(p)?`   ${opc(p)}: ${to}`:b.tono!=='Único'&&!p.z&&`   Tono: ${b.tono}`,elige(p)&&b.alt&&`   Si no hay: ${b.alt}`,`   Cantidad: ${b.n}`].filter(Boolean).join('\n')};
+  /* Sale listo para reenviarlo al surtidor: sin precios. El panel lee estos títulos y nombres, no los cambies */
+  return [`*Pedido ${ref}*`,'',bolsa.map(lin).join('\n\n'),'','*ENTREGAR A*',`Recibe: ${v('nombre')}`,`Celular: ${tel()||v('telefono')}`,`Dirección: ${[v('direccion'),v('barrio'),v('ciudad')].filter(Boolean).join(', ')}`,v('detalle')&&`Detalle: ${v('detalle')}`,v('nota')&&`Nota: ${v('nota')}`].filter((x,i)=>x||i===1||i===3).join('\n')}
 /* Celular colombiano: 10 números y empieza por 3. Acepta +57 y espacios */
 const tel=()=>{const d=$('telefono').value.replace(/\D/g,'').replace(/^(00)?57(?=3\d{9}$)/,'');return /^3\d{9}$/.test(d)?d.replace(/(\d{3})(\d{3})(\d{4})/,'$1 $2 $3'):''};
 const wa=t=>`https://wa.me/${String(T.whatsapp).replace(/\D/g,'')}?text=${encodeURIComponent(t)}`;
